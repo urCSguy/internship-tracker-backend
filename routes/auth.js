@@ -45,7 +45,6 @@ router.post("/register", async (req, res) => {
  * LOGIN ROUTE
  */
 router.post("/login", async (req, res) => {
-  console.log("BODY RECEIVED:", req.body);
   try {
 
     const { email, password } = req.body || {};
@@ -75,7 +74,7 @@ router.post("/login", async (req, res) => {
     const token = jwt.sign(
       { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "1h", algorithm: "HS256" }
     );
 
     return res.json({
