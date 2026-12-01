@@ -115,3 +115,19 @@ test("Prevents cross-user task access", async () => {
   assert.equal(original.status, 200);
   assert.equal((await original.json()).data[0].completed, false);
 });
+
+test("Rejects invalid registration inputs", async () => {
+  const cases = [
+    { email: "invalid-email", password: "Password123" },
+    { email: "test@example.com", password: "short" },
+    { email: "test@example.com", password: "a".repeat(73) },
+    { email: 123, password: "Password123" },
+    { email: "test@example.com", password: 12345678 },
+    {}
+  ];
+
+  for (const body of cases) {
+    const res = await request("/auth/register", "POST", body);
+    assert.equal(res.status, 400);
+  }
+});

@@ -202,3 +202,15 @@ Computer Science student at Minnesota State University, Mankato.
 
 - GitHub: https://github.com/urCSguy
 - LinkedIn: https://www.linkedin.com/in/adharsham/
+
+## Deployment Security
+
+- Authentication rate limiting: 20 requests per IP every 15 minutes.
+- Email format and password validation.
+- Password length: minimum 8 characters, maximum 72 UTF-8 bytes.
+- Required environment variable validation at startup.
+- JWT secret minimum length: 32 bytes.
+- Automated testing: 14 tests passing.
+- Manual rate-limiting and startup validation checks passed.
+
+Production proxy configuration and a dedicated integration test database remain planned improvements.

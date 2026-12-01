@@ -10,8 +10,15 @@ router.post("/register", async (req, res) => {
   try {
     const { email, password } = req.body || {};
 
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password required" });
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({ message: "Invalid email or password" });
     }
 
     const existingUser = await prisma.user.findUnique({
@@ -49,8 +56,15 @@ router.post("/login", async (req, res) => {
 
     const { email, password } = req.body || {};
 
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password required" });
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({ message: "Invalid email or password" });
     }
 
     const user = await prisma.user.findUnique({
