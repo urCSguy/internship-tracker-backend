@@ -170,8 +170,8 @@ Integration tests require a local development database. They create temporary us
 ### Verified Results
 
 - 8 authentication unit tests passed
-- 5 API integration tests passed
-- 13 total automated tests passed
+- 6 API integration tests passed
+- 14 total automated tests passed
 - 0 known dependency vulnerabilities at the latest audit
 
 ## Security
@@ -186,12 +186,9 @@ Integration tests require a local development database. They create temporary us
 
 ## Future Improvements
 
-- Authentication rate limiting
-- Stronger registration validation
 - Dedicated integration test database
 - Continuous integration with GitHub Actions
 - OpenAPI documentation
-- Cloud deployment
 - Internship-specific application tracking fields
 
 ## Author
@@ -213,4 +210,27 @@ Computer Science student at Minnesota State University, Mankato.
 - Automated testing: 14 tests passing.
 - Manual rate-limiting and startup validation checks passed.
 
-Production proxy configuration and a dedicated integration test database remain planned improvements.
+Render reverse proxy configuration is implemented. Live rate-limit enforcement and forwarded-header spoofing tests passed. Separate-client isolation remains unverified.
+
+## Live Deployment
+
+- API: https://internship-tracker-backend-1ex6.onrender.com
+- Health check: https://internship-tracker-backend-1ex6.onrender.com/test
+- Hosting: Render
+- Cloud database: Neon PostgreSQL
+- Deployment: GitHub automatic deployment
+
+### Verified Cloud Operations
+
+- User registration and login
+- Authenticated CRUD operations
+- Unauthorized access rejection (HTTP 401)
+- Rate-limit enforcement (HTTP 429)
+- Forwarded-header spoofing resistance in manual testing
+
+### Known Limitations
+
+- Free hosting may experience cold starts.
+- In-memory rate limits reset on server restart.
+- Dedicated integration test database and CI pipeline are planned.
+- A temporary cloud test account remains.
