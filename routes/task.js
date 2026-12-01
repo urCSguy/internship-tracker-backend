@@ -12,13 +12,13 @@ router.post("/", authMiddleware, async (req, res) => {
   try {
     const { title } = req.body || {};
 
-    if (!title) {
-      return res.status(400).json({ error: "Title is required" });
+    if (typeof title !== "string" || !title.trim() || title.trim().length > 255) {
+      return res.status(400).json({ error: "Title must contain 1 to 255 characters" });
     }
 
     const task = await prisma.task.create({
       data: {
-        title,
+        title: title.trim(),
         userId: req.user.userId
       }
     });
@@ -35,14 +35,28 @@ router.post("/", authMiddleware, async (req, res) => {
  */
 router.get("/", authMiddleware, async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 5;
+    const { page: rawPage = "1", limit: rawLimit = "5", sort = "desc", completed } = req.query;
+
+    const page = Number(rawPage);
+    const limit = Number(rawLimit);
+
+    if (typeof rawPage !== "string" || !/^[1-9]\d*$/.test(rawPage) || !Number.isSafeInteger(page) || page > 100000) {
+      return res.status(400).json({ error: "Invalid page" });
+    }
+
+    if (typeof rawLimit !== "string" || !/^[1-9]\d*$/.test(rawLimit) || !Number.isSafeInteger(limit) || limit > 100) {
+      return res.status(400).json({ error: "Invalid limit" });
+    }
+
+    if (!["asc", "desc"].includes(sort)) {
+      return res.status(400).json({ error: "Invalid sort" });
+    }
+
+    if (completed !== undefined && !["true", "false"].includes(completed)) {
+      return res.status(400).json({ error: "Invalid completed filter" });
+    }
 
     const skip = (page - 1) * limit;
-
-    const sort = (req.query.sort || "desc").toLowerCase();
-    
-    const { completed } = req.query;
 
     const whereClause = {
       userId: req.user.userId
@@ -52,7 +66,7 @@ router.get("/", authMiddleware, async (req, res) => {
       whereClause.completed = completed === "true";
     }
 
-    console.log("SORT VALUE:", sort);
+
 
     const tasks = await prisma.task.findMany({
       where: whereClause,
@@ -63,11 +77,7 @@ router.get("/", authMiddleware, async (req, res) => {
         }
     });
 
-    const total = await prisma.task.count({
-      where: {
-        userId: req.user.userId
-      }
-    });
+    const total = await prisma.task.count({ where: whereClause });
 
     res.json({
       data: tasks,
@@ -90,8 +100,24 @@ router.get("/", authMiddleware, async (req, res) => {
  */
 router.put("/:id", authMiddleware, async (req, res) => {
   try {
-    const taskId = parseInt(req.params.id);
+    const taskId = Number(req.params.id);
+
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(taskId) || taskId > 2147483647) {
+      return res.status(400).json({ error: "Invalid task ID" });
+    }
     const { title, completed } = req.body || {};
+
+    if (title === undefined && completed === undefined) {
+      return res.status(400).json({ error: "No update fields provided" });
+    }
+
+    if (title !== undefined && (typeof title !== "string" || !title.trim() || title.trim().length > 255)) {
+      return res.status(400).json({ error: "Invalid title" });
+    }
+
+    if (completed !== undefined && typeof completed !== "boolean") {
+      return res.status(400).json({ error: "Completed must be a boolean" });
+    }
 
     const updated = await prisma.task.updateMany({
       where: {
@@ -99,7 +125,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
         userId: req.user.userId
       },
       data: {
-        ...(title !== undefined && { title }),
+        ...(title !== undefined && { title: title.trim() }),
         ...(completed !== undefined && { completed })
       }
     });
@@ -117,11 +143,15 @@ router.put("/:id", authMiddleware, async (req, res) => {
 });
 
 /**
- * DELETE TASK (MISSING BEFORE — THIS FIXES YOUR ERROR)
+ * DELETE TASK
  */
 router.delete("/:id", authMiddleware, async (req, res) => {
   try {
-    const taskId = parseInt(req.params.id);
+    const taskId = Number(req.params.id);
+
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(taskId) || taskId > 2147483647) {
+      return res.status(400).json({ error: "Invalid task ID" });
+    }
 
     const deleted = await prisma.task.deleteMany({
       where: {
