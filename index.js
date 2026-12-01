@@ -17,6 +17,10 @@ if (Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32) {
 const express = require("express");
 const app = express();
 
+if (process.env.RENDER === "true") {
+  app.set("trust proxy", 3);
+}
+
 const cors = require("cors");
 app.use(cors({ origin: (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://localhost:5173").split(",").map(s => s.trim()) }));
 app.use(express.json());
